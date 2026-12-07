@@ -60,6 +60,11 @@ def main_page():
                 
                 participant_df_db = get_participant_initials()
                 merged_df = merge_survey_data()
+                if merged_df is None:
+                    with recent_activities_container:
+                        ui.label("Unable to load survey data. Please check that the configured survey CSV files are valid and non-empty.").classes('m-3')
+                    return
+
                 matched_df = match_initials_table(merged_df, participant_df_db)
                 
                 if matched_df is None or matched_df.is_empty():
