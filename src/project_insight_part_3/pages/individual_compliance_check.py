@@ -118,7 +118,7 @@ def individual_compliance_check_page():
     
         try:
             participant_db = get_participant_initials()
-            participant_row = participant_db.filter(pl.col('Participant ID #') == pid)
+            participant_row = participant_db.filter(pl.col('Participant ID') == pid)
             
             if participant_row.is_empty():
                 ui.notify(f'Participant ID {pid} not found in database.', type='negative', close_button=True, timeout=5000)

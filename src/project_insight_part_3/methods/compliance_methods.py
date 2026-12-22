@@ -2,7 +2,6 @@ import boto3
 import polars as pl
 import pytz
 from datetime import datetime, timedelta
-from pathlib import Path
 import plotly.graph_objects as go
 from project_insight_part_3.methods.env_initialize import read_env_variables
 from project_insight_part_3.methods.aws_functions import get_user_info
@@ -32,7 +31,7 @@ def get_participant_initials():
         pl.col('Initials').str.to_uppercase().str.replace_all(" ", "")
     )
 
-    # Combine Participant ID # and Initials into a new column
+    # Combine Participant ID and Initials into a new column
     participant_db_df = participant_db_df.with_columns(
         (pl.col('Participant ID').cast(pl.Utf8) + ' (' + pl.col('Initials') + ')').alias('Participant_Initials')
     )
@@ -74,11 +73,12 @@ def merge_survey_data():
             env_vars['qualtrics_survey_p3_3_path'],
             env_vars['qualtrics_survey_p3_4_path'],
         ]
-        survey_dfs = [
-            None if Path(path).stat().st_size == 0
-            else pl.read_csv(path, schema_overrides={"Date/Time": str})
-            for path in survey_paths
-        ]
+        survey_dfs = []
+        for path in survey_paths:
+            try:
+                survey_dfs.append(pl.read_csv(path, schema_overrides={"Date/Time": str}))
+            except pl.exceptions.NoDataError:
+                survey_dfs.append(None)
         schema = next((df.schema for df in survey_dfs if df is not None), None)
         if schema is None:
             raise ValueError("All survey CSV files are empty; cannot infer their columns.")
@@ -121,14 +121,14 @@ def merge_survey_data():
 
 def match_initials_table(merged_df, participant_db_df):
     merged_df = merged_df.join(
-        participant_db_df.select(['Initials', 'Participant ID #']),
+        participant_db_df.select(['Initials', 'Participant ID']),
         left_on='Name',
         right_on='Initials',
         how='left'
     )
 
     merged_df = merged_df.with_columns(
-        pl.col('Participant ID #').fill_null('N/A')
+        pl.col('Participant ID').cast(pl.String).fill_null('N/A')
     )
     
     merged_df = merged_df.rename({'Name': 'Initials', 'Survey_Source': 'Survey Source'})
@@ -506,13 +506,13 @@ def generate_compliance_table_individual(participant_id: str):
     #display(compliance_df)
     
     participant_db = get_participant_initials()
-    participant_row = participant_db.filter(pl.col('Participant ID #') == participant_id)
+    participant_row = participant_db.filter(pl.col('Participant ID') == participant_id)
     initials = participant_row.select('Initials').to_series()[0]
     
     # Check if the initials are the same as anyone elses in participant db
-    same_initials_df = participant_db.filter(pl.col('Initials') == initials).filter(pl.col('Participant ID #') != participant_id)
+    same_initials_df = participant_db.filter(pl.col('Initials') == initials).filter(pl.col('Participant ID') != participant_id)
     if same_initials_df.height > 0:
-        print(f"Warning: The initials {initials} are shared by multiple participants: {same_initials_df.select('Participant ID #').to_series().to_list()}")
+        print(f"Warning: The initials {initials} are shared by multiple participants: {same_initials_df.select('Participant ID').to_series().to_list()}")
         use_age = True
         print(f"Use_age: {use_age}")
         age = participant_row.select('Age').to_series()[0]
@@ -1303,8 +1303,8 @@ def compliance_table_daily_report(date_input: str, participant_df: pl.DataFrame,
          # get initials from participant_db using participant_id
         initials_df = get_participant_initials()
         
-        initials_row = initials_df.filter(pl.col("Participant ID #") == participant_id)
-        initials_row = initials_df.filter(pl.col("Participant ID #") == participant_id)
+        initials_row = initials_df.filter(pl.col("Participant ID") == participant_id)
+        initials_row = initials_df.filter(pl.col("Participant ID") == participant_id)
         initials = initials_row.select('Initials').to_series()[0]
         age = int(initials_row.select('Age').to_series()[0])
 
@@ -1318,9 +1318,9 @@ def compliance_table_daily_report(date_input: str, participant_df: pl.DataFrame,
         )
         
         # check if anyone has the same initials
-        same_initials_df = initials_df.filter(pl.col('Initials') == initials).filter(pl.col('Participant ID #') != participant_id)
+        same_initials_df = initials_df.filter(pl.col('Initials') == initials).filter(pl.col('Participant ID') != participant_id)
         if same_initials_df.height > 0:
-            print(f"Warning: The initials {initials} are shared by multiple participants: {same_initials_df.select('Participant ID #').to_series().to_list()}")
+            print(f"Warning: The initials {initials} are shared by multiple participants: {same_initials_df.select('Participant ID').to_series().to_list()}")
             use_age = True
             print(f"Use_age: {use_age}")
             age = initials_row.select('Age').to_series()[0]
