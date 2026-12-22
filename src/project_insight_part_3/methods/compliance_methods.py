@@ -16,7 +16,7 @@ def get_participant_initials():
     participant_db_path = env_vars['participant_db']
     participant_db_df = pl.read_csv(participant_db_path)
     participant_db_df = participant_db_df.select([
-        'Participant ID #',
+        'Participant ID',
         'Initials',
         'Age'
     ])
