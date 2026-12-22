@@ -59,7 +59,7 @@ async def show_update_status(status_label, current_version):
 
 def main_page():
     top_bar('Project INSIGHT Part 4 Dashboard')
-    current_version = version("project_insight_part_3")
+    current_version = version("project-insight")
     version_status = ui.label(f"Version {current_version} · Checking for updates").classes(
         'w-full text-center text-sm text-gray-500'
     )
