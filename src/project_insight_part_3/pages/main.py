@@ -110,7 +110,7 @@ def main_page():
                     try:
                         front_page_df = matched_df.select([
                             'Date/Time',
-                            'Participant ID #',
+                            'Participant ID',
                             'Initials',
                             'Survey Source'
                         ])
