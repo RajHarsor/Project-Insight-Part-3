@@ -2,6 +2,7 @@ import boto3
 import polars as pl
 import pytz
 from datetime import datetime, timedelta
+from pathlib import Path
 import plotly.graph_objects as go
 from project_insight_part_3.methods.env_initialize import read_env_variables
 from project_insight_part_3.methods.aws_functions import get_user_info
@@ -65,12 +66,27 @@ def merge_survey_data():
 
     # Load Files
     try:
-        survey_1a_df = pl.read_csv(env_vars['qualtrics_survey_p3_1a_path'], schema_overrides={"Date/Time": str})
-        survey_1b_df = pl.read_csv(env_vars['qualtrics_survey_p3_1b_path'], schema_overrides={"Date/Time": str})
-        survey_2a_df = pl.read_csv(env_vars['qualtrics_survey_p3_2a_path'], schema_overrides={"Date/Time": str})
-        survey_2b_df = pl.read_csv(env_vars['qualtrics_survey_p3_2b_path'], schema_overrides={"Date/Time": str})
-        survey_3_df = pl.read_csv(env_vars['qualtrics_survey_p3_3_path'], schema_overrides={"Date/Time": str})
-        survey_4_df = pl.read_csv(env_vars['qualtrics_survey_p3_4_path'], schema_overrides={"Date/Time": str})
+        survey_paths = [
+            env_vars['qualtrics_survey_p3_1a_path'],
+            env_vars['qualtrics_survey_p3_1b_path'],
+            env_vars['qualtrics_survey_p3_2a_path'],
+            env_vars['qualtrics_survey_p3_2b_path'],
+            env_vars['qualtrics_survey_p3_3_path'],
+            env_vars['qualtrics_survey_p3_4_path'],
+        ]
+        survey_dfs = [
+            None if Path(path).stat().st_size == 0
+            else pl.read_csv(path, schema_overrides={"Date/Time": str})
+            for path in survey_paths
+        ]
+        schema = next((df.schema for df in survey_dfs if df is not None), None)
+        if schema is None:
+            raise ValueError("All survey CSV files are empty; cannot infer their columns.")
+        survey_dfs = [
+            pl.DataFrame(schema=schema) if df is None else df
+            for df in survey_dfs
+        ]
+        survey_1a_df, survey_1b_df, survey_2a_df, survey_2b_df, survey_3_df, survey_4_df = survey_dfs
 
         print("Survey files loaded successfully.")
     except Exception as e:
