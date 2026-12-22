@@ -24,7 +24,7 @@ def get_participant_initials():
     # print column names to debug
     print("Columns in participant_db_df:", participant_db_df.columns)
     
-    participant_db_df = participant_db_df.filter(pl.col('Participant ID #').is_not_null())
+    participant_db_df = participant_db_df.filter(pl.col('Participant ID').is_not_null())
     
     # Capitalize initials and remove spaces from initials
     participant_db_df = participant_db_df.with_columns(
@@ -33,7 +33,7 @@ def get_participant_initials():
 
     # Combine Participant ID # and Initials into a new column
     participant_db_df = participant_db_df.with_columns(
-        (pl.col('Participant ID #').cast(pl.Utf8) + ' (' + pl.col('Initials') + ')').alias('Participant_Initials')
+        (pl.col('Participant ID').cast(pl.Utf8) + ' (' + pl.col('Initials') + ')').alias('Participant_Initials')
     )
 
     return participant_db_df
@@ -153,10 +153,10 @@ def get_survey_send_times_all(input_date: str):
     for schedules in schedule_types:
         
         if schedules == "Early Bird Schedule":
-            log_group_name_list = ['/aws/lambda/INSIGHT_Part3_earlybird_message1', 
-                                '/aws/lambda/INSIGHT_Part3_earlybird_message2',
-                                '/aws/lambda/INSIGHT_Part3_earlybird_message3',
-                                '/aws/lambda/INSIGHT_Part3_earlybird_message4']
+            log_group_name_list = ['/aws/lambda/early-bird-message1-dev', 
+                                '/aws/lambda/early-bird-message2-dev',
+                                '/aws/lambda/early-bird-message3-dev',
+                                '/aws/lambda/early-bird-message4-dev']
             
             # Should generate one row for the input date and another with the previous dates send times
             for log_group_name in log_group_name_list:
@@ -207,10 +207,10 @@ def get_survey_send_times_all(input_date: str):
                         
                 
         elif schedules == "Standard Schedule":
-            log_group_name_list = ['/aws/lambda/INSIGHT_Part3_standard_message1', 
-                                '/aws/lambda/INSIGHT_Part3_standard_message2',
-                                '/aws/lambda/INSIGHT_Part3_standard_message3',
-                                '/aws/lambda/INSIGHT_Part3_standard_message4']
+            log_group_name_list = ['/aws/lambda/standard-message1-dev', 
+                                '/aws/lambda/standard-message2-dev',
+                                '/aws/lambda/standard-message3-dev',
+                                '/aws/lambda/standard-message4-dev']
             
             for log_group_name in log_group_name_list:
                 response = cloudwatch_logs.describe_log_streams(
@@ -256,10 +256,10 @@ def get_survey_send_times_all(input_date: str):
                         standard_data[date_str]["Survey 4"] = time_str
                         
         elif schedules == "Night Owl Schedule":
-            log_group_name_list = ['/aws/lambda/INSIGHT_Part3_nightowl_message1',
-                                '/aws/lambda/INSIGHT_Part3_nightowl_message2',
-                                '/aws/lambda/INSIGHT_Part3_nightowl_message3',
-                                '/aws/lambda/INSIGHT_Part3_nightowl_message4']
+            log_group_name_list = ['/aws/lambda/night-owl-message1-dev',
+                                '/aws/lambda/night-owl-message2-dev',
+                                '/aws/lambda/night-owl-message3-dev',
+                                '/aws/lambda/night-owl-message4-dev']
             
             for log_group_name in log_group_name_list:
                 response = cloudwatch_logs.describe_log_streams(
