@@ -109,6 +109,13 @@ def update_env_variable(variable: str, value: str):
     env_vars = dict(env_vars)
     
     # Update the specified variable
+    if variable.startswith("qualtrics_"):
+       # if there are quotes remove them
+        if value.startswith('"') and value.endswith('"'):
+            value = value[1:-1]
+        if value.startswith("'") and value.endswith("'"):
+            value = value[1:-1]
+    
     env_vars[variable] = value
 
     # Write updated variables back to .env file
