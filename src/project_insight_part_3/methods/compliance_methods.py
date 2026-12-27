@@ -371,20 +371,20 @@ def get_survey_send_times(participant_id: str):
     )
     
     if schedule_type == "Early Bird Schedule":
-        log_group_name_list = ['/aws/lambda/INSIGHT_Part3_earlybird_message1', 
-                            '/aws/lambda/INSIGHT_Part3_earlybird_message2',
-                            '/aws/lambda/INSIGHT_Part3_earlybird_message3',
-                            '/aws/lambda/INSIGHT_Part3_earlybird_message4']
+        log_group_name_list = ['/aws/lambda/early-bird-message1-dev',
+                            '/aws/lambda/early-bird-message2-dev',
+                            '/aws/lambda/early-bird-message3-dev',
+                            '/aws/lambda/early-bird-message4-dev']
     elif schedule_type == "Standard Schedule":
-        log_group_name_list = ['/aws/lambda/INSIGHT_Part3_standard_message1', 
-                                '/aws/lambda/INSIGHT_Part3_standard_message2',
-                                '/aws/lambda/INSIGHT_Part3_standard_message3',
-                                '/aws/lambda/INSIGHT_Part3_standard_message4']
+        log_group_name_list = ['/aws/lambda/standard-message1-dev',
+                                '/aws/lambda/standard-message2-dev',
+                                '/aws/lambda/standard-message3-dev',
+                                '/aws/lambda/standard-message4-dev']
     elif schedule_type == "Night Owl Schedule":
-        log_group_name_list = ['/aws/lambda/INSIGHT_Part3_nightowl_message1', 
-                                '/aws/lambda/INSIGHT_Part3_nightowl_message2',
-                                '/aws/lambda/INSIGHT_Part3_nightowl_message3',
-                                '/aws/lambda/INSIGHT_Part3_nightowl_message4']
+        log_group_name_list = ['/aws/lambda/night-owl-message1-dev',
+                                '/aws/lambda/night-owl-message2-dev',
+                                '/aws/lambda/night-owl-message3-dev',
+                                '/aws/lambda/night-owl-message4-dev']
     else:
         raise ValueError(f"Unknown schedule type: {schedule_type}")
     
@@ -796,6 +796,11 @@ def check_survey_2(participant_id: str, initials: str, start_date: datetime, end
                             survey_2_dict["Date"].append(date)
                             survey_2_dict["Time"].append(None)
                             survey_2_dict["Code"].append(code)
+                    else:
+                        print(f"No entry found for Survey 2A on {survey_date} for participant {initials}.")
+                        survey_2_dict["Date"].append(survey_date)
+                        survey_2_dict["Time"].append(None)
+                        survey_2_dict["Code"].append("✗ NR")
                 elif message_number == 0:
                     survey_2b_source = f"Survey 2B"
                     
@@ -836,6 +841,11 @@ def check_survey_2(participant_id: str, initials: str, start_date: datetime, end
                             survey_2_dict["Date"].append(date)
                             survey_2_dict["Time"].append(None)
                             survey_2_dict["Code"].append(code)
+                    else:
+                        print(f"No entry found for Survey 2B on {survey_date} for participant {initials}.")
+                        survey_2_dict["Date"].append(survey_date)
+                        survey_2_dict["Time"].append(None)
+                        survey_2_dict["Code"].append("✗ NR")
                     
                 else:
                     print(f"No entry found for Survey 2 on {survey_date} for participant {initials}.")

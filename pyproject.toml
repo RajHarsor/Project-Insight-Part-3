@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "project-insight"
-version = "4.2.3b"
+version = "4.2.3c"
 description = "Project INSIGHT Application"
 readme = "README.md"
 requires-python = ">=3.12"
